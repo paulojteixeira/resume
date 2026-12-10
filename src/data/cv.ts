@@ -6,6 +6,11 @@ export const profile = {
   summary:
     'Aplicações web, mobile e integrações com Java/Spring Boot, Angular, React, Node.js/NestJS, Python e .NET. IA aplicada com LLMs, RAG e AIOps.',
   email: 'paulojosafa@hotmail.com',
+  // WhatsApp: número com DDI e DDD, só dígitos; a mensagem já vem escrita na conversa.
+  whatsapp: '5591985702936',
+  whatsappDisplay: '(91) 98570-2936',
+  whatsappMessage:
+    'Fala Paulo! Vi seu site e gostei muito, quero conversar mais com você para te mostrar um sistema que você vai gostar de trabalhar',
   linkedin: 'https://linkedin.com/in/paulojbteixeira',
   // Preencha com o link do seu GitHub para os botões aparecerem.
   github: '',
