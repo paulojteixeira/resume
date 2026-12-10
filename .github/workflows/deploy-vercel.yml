@@ -1,0 +1,49 @@
+# Deploy na Vercel pelo GitHub Actions.
+# Só roda se os secrets VERCEL_TOKEN, VERCEL_ORG_ID e VERCEL_PROJECT_ID estiverem
+# cadastrados no repositório (Settings > Secrets and variables > Actions).
+# Se você preferir a integração Git nativa da Vercel, pode apagar este arquivo.
+name: Deploy Vercel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar secrets
+        id: check
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "Secrets da Vercel não configurados; pulando o deploy."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip != 'true'
+        with:
+          node-version: 20
+          cache: npm
+      - name: Instalar Vercel CLI
+        if: steps.check.outputs.skip != 'true'
+        run: npm install --global vercel@latest
+      - name: Deploy de preview (pull request)
+        if: steps.check.outputs.skip != 'true' && github.event_name == 'pull_request'
+        run: |
+          vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+          vercel build --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --token="$VERCEL_TOKEN"
+      - name: Deploy de produção (main)
+        if: steps.check.outputs.skip != 'true' && github.event_name == 'push'
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
